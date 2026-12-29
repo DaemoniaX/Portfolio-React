@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Astro Citadelle : Défense du Vide</title>
+  <script type="module" crossorigin src="./assets/index-Dm3bQwPG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DlCxTJHz.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+  <div id="labels-layer"></div>
+  <div id="toast"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="panel stats-panel">
+        <div class="stat-row">
+          <span class="stat-label">Noyau Impérial</span>
+          <div class="bar-wrap"><div id="core-bar" class="bar-fill" style="width:100%"></div></div>
+          <span id="core-txt" class="stat-val">1000/1000</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Combinaison</span>
+          <div class="bar-wrap"><div id="hp-bar" class="bar-fill" style="width:100%"></div></div>
+          <span id="hp-txt" class="stat-val">150/150</span>
+        </div>
+        <div id="shield-row" class="stat-row" style="display:none;">
+          <span class="stat-label">Bouclier</span>
+          <div class="bar-wrap"><div id="shield-bar" class="bar-fill" style="width:100%"></div></div>
+          <span id="shield-txt" class="stat-val">80/80</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Expérience</span>
+          <div class="bar-wrap"><div id="xp-bar" class="bar-fill" style="width:0%"></div></div>
+          <span id="xp-txt" class="stat-val">Niv.1 (0/24)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Arme</span>
+          <span id="weapon-txt" class="stat-val">Blaster Plasma (22 dég.)</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Cristaux</span>
+          <div class="bar-wrap"><div id="cargo-bar" class="bar-fill" style="width:0%"></div></div>
+          <span id="cargo-txt" class="stat-val">0 / 25</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Éliminations</span>
+          <span id="kills-txt" class="stat-val">0</span>
+        </div>
+      </div>
+
+      <div class="wave-col">
+        <div class="panel wave-panel">
+          <div id="wave-title" class="wave-title">Préparation</div>
+          <div id="wave-sub" class="wave-sub">Prochaine vague dans 12s</div>
+          <button id="btn-next-wave" class="btn amber" style="margin-top:2px;">Lancer la vague [E] (+Bonus)</button>
+        </div>
+        <div id="boss-hud" class="panel boss-hud hidden">
+          <div class="boss-hud-head">
+            <span id="boss-name">Boss</span>
+            <span id="boss-hp-txt">0 / 0</span>
+          </div>
+          <div class="boss-bar-wrap"><div id="boss-hp-bar" class="boss-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="panel actions-panel">
+        <div id="zone-badge" class="zone-badge">Zones débloquées : 1 / 5</div>
+        <div class="btn-row">
+          <button id="btn-new-map" class="btn secondary">Nouvelle Carte</button>
+          <button id="btn-mute" class="btn secondary">Son : ON</button>
+          <button id="btn-help" class="btn secondary">?</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="hud-bottom-left">
+        <div id="skills-bar"></div>
+        <div class="panel controls-hint">
+          <span class="key">Z</span><span class="key">Q</span><span class="key">S</span><span class="key">D</span> Déplacer &nbsp;|&nbsp;
+          <span class="key">Souris + Clic</span> Viser &amp; Tirer &nbsp;|&nbsp;
+          <span class="key">Espace</span> Propulseur &nbsp;|&nbsp;
+          <span class="key">F</span>/<span class="key">R</span> Compétences &nbsp;|&nbsp;
+          <span class="key">Molette</span> Zoom &nbsp;|&nbsp;
+          <span class="key">E</span> Vague
+        </div>
+      </div>
+      <div id="minimap-wrap" class="panel">
+        <div class="minimap-title">Auspex Tactique</div>
+        <canvas id="minimap" width="156" height="156"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Help Modal -->
+  <div id="start-modal" class="modal-backdrop">
+    <div class="modal">
+      <h1>Astro Citadelle : Forge du Vide</h1>
+      <p>
+        Votre station orbitale générée aléatoirement est assiégée par des créatures du Vide !
+        Collectez les cristaux qui apparaissent au sol, déposez-les dans les carrés lumineux pour construire vos défenses et étendez votre base vers de nouveaux secteurs.
+      </p>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <strong>1. Récolter &amp; Construire</strong>
+          Approchez les cristaux au sol pour les aspirer, puis marchez sur un carré de construction pour transférer vos ressources et bâtir.
+        </div>
+        <div class="guide-card">
+          <strong>2. Défendre &amp; Tirer</strong>
+          Déplacez-vous avec <b>ZQSD</b> (ou flèches), visez à la souris et maintenez <b>Clic gauche</b> pour tirer. <b>Espace</b> active votre propulseur.
+        </div>
+        <div class="guide-card">
+          <strong>3. Structures Tycoon</strong>
+          Construisez <b>Murailles</b>, <b>Tourelles Laser</b>, <b>Canons Plasma</b>, <b>Mines</b> (qui génèrent des cristaux) et <b>Balises Cryo-Soin</b>. Repassez dessus pour réparer ou améliorer !
+        </div>
+        <div class="guide-card">
+          <strong>4. Débloquer des Zones</strong>
+          Remplissez les <b>Balises de Secteur</b> jaunes aux frontières pour ouvrir de nouvelles zones riches en cristaux rares et emplacements avancés.
+        </div>
+      </div>
+      <div id="suit-picker" class="suit-picker"></div>
+      <div class="modal-actions">
+        <button id="btn-start" class="btn big">Déployer la Station</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loot Chest Modal -->
+  <div id="chest-modal" class="modal-backdrop hidden">
+    <div class="modal chest-modal">
+      <h1 id="chest-title">Niveau 2 atteint !</h1>
+      <p>Un coffre spatial aléatoire s'est ouvert grâce à vos éliminations :</p>
+      <div id="chest-card" class="chest-card rarity-common">
+        <div id="chest-icon" class="chest-icon">📦</div>
+        <div id="chest-rarity" class="chest-rarity">Commun • Arme</div>
+        <div id="chest-name" class="chest-name">Surcharge Plasma</div>
+        <p id="chest-desc" class="chest-desc">+10 dégâts par tir.</p>
+      </div>
+      <div class="modal-actions" style="justify-content:center;">
+        <button id="btn-claim-chest" class="btn big amber">Récupérer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <h1>Noyau Spatial Détruit</h1>
+      <p id="gameover-summary">La station est tombée sous l'assaut du Vide.</p>
+      <div id="gameover-stats" class="guide-grid"></div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn big">Nouvelle Partie (Carte Aléatoire)</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
