@@ -39,6 +39,7 @@ function Home() {
     { id: 6, name: "Angular Ecommerce App", icon: angularEcommerceIcon, externalUrl: getPath("mon-shop/index.html") },
     { id: 7, name: "React", icon: ReactIcon },
     { id: 8, name: "Scripting", icon: ScriptingIcon },
+    { id: 9, name: "Angular Ecommerce App", icon: angularEcommerceIcon, externalUrl: getPath("spaceTycoon/index.html") },
   ];
 
   const filteredPanels = panels.filter((p) =>
